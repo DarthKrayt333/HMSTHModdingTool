@@ -1,4 +1,4 @@
-﻿using HMSTHModdingTool.BMP;
+using HMSTHModdingTool.BMP;
 using HMSTHModdingTool.IO;
 using System;
 using System.Collections.Generic;
