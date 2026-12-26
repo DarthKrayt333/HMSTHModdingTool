@@ -21,7 +21,7 @@ namespace HMSTHModdingTool
             "HMSTHModdingTool original as" +
             " HDATextTool by gdkchan";
         const string TOOL_VERSION =
-            "v1.6.0-Beta";
+            "v1.6.1-Beta";
         const string TOOL_AUTHOR =
             "gdkchan + DarthKrayt333" +
             " & HMSTH Community";
@@ -3940,6 +3940,139 @@ namespace HMSTHModdingTool
                         customFinish = true;
                         break;
 
+                    // ════════════════════════
+                    // NO 5 AM AUTO-SLEEP + BGM FIX
+                    // ════════════════════════
+                    case "fixnosleep":
+                    case "no5am":
+                    case "remove5am":
+                    case "nosleep":
+                    case "fixbgm":
+                    case "fbgm":
+                        RequireArgs(args, 2,
+                            "-fixnosleep <file>" +
+                            " (ELF/ISO/BIN)" +
+                            " [--nobackup]");
+                        {
+                            bool nsBackup = true;
+                            for (int ins = 2;
+                                 ins < args.Length;
+                                 ins++)
+                            {
+                                string nsFlag =
+                                    args[ins]
+                                    .ToLower()
+                                    .TrimStart('-');
+                                if (nsFlag == "nobackup"
+                                    || nsFlag == "no-backup"
+                                    || nsFlag == "nb")
+                                    nsBackup = false;
+                            }
+                            HMSTHModdingTool.BgmRestart
+                                .BgmFix.Apply(
+                                    Path.GetFullPath(
+                                        args[1]),
+                                    nsBackup);
+                        }
+                        customFinish = true;
+                        break;
+                    case "anosleep":
+                    case "analyzenosleep":
+                    case "abgm":
+                        RequireArgs(args, 2,
+                            "-anosleep <file>");
+                        HMSTHModdingTool.BgmRestart
+                            .BgmFix.Analyze(
+                                Path.GetFullPath(
+                                    args[1]));
+                        customFinish = true;
+                        break;
+                    case "vnosleep":
+                    case "verifynosleep":
+                    case "vbgm":
+                        RequireArgs(args, 2,
+                            "-vnosleep <file>");
+                        HMSTHModdingTool.BgmRestart
+                            .BgmFix.Verify(
+                                Path.GetFullPath(
+                                    args[1]));
+                        customFinish = true;
+                        break;
+                    case "rnosleep":
+                    case "restorenosleep":
+                    case "rbgm":
+                        RequireArgs(args, 2,
+                            "-rnosleep <file>");
+                        HMSTHModdingTool.BgmRestart
+                            .BgmFix.Restore(
+                                Path.GetFullPath(
+                                    args[1]));
+                        customFinish = true;
+                        break;
+
+                    case "crouch":
+                        {
+                            if (args.Length < 2 || args[1] == "help" || args[1] == "--help")
+                            {
+                                HMSTHModdingTool.Crouch.CrouchPatch.PrintHelp();
+                            }
+                            else
+                            {
+                                string[] cargs = new string[args.Length - 1];
+                                Array.Copy(args, 1, cargs, 0, cargs.Length);
+                                HMSTHModdingTool.Crouch.CrouchPatch.RunApply(cargs);
+                            }
+                            customFinish = true;
+                            break;
+                        }
+
+                    case "ccrouch":
+                        RequireArgs(args, 2, "ccrouch <elf>");
+                        HMSTHModdingTool.Crouch.CrouchPatch.RunCheck(Path.GetFullPath(args[1]));
+                        customFinish = true;
+                        break;
+
+                    case "rcrouch":
+                        RequireArgs(args, 3, "rcrouch <in> <out>");
+                        HMSTHModdingTool.Crouch.CrouchPatch.RunRestore(Path.GetFullPath(args[1]), Path.GetFullPath(args[2]));
+                        customFinish = true;
+                        break;
+
+                    case "fixarrows":
+                        RequireArgs(args, 2,
+                            "fixarrows <elf> [--nobackup]");
+                        {
+                            bool arBackup = true;
+                            for (int arI = 2; arI < args.Length; arI++)
+                            {
+                                string arFlag = args[arI].ToLower().TrimStart('-');
+                                if (arFlag == "nobackup" || arFlag == "no-backup" || arFlag == "nb")
+                                    arBackup = false;
+                            }
+                            HMSTHModdingTool.ArrowsFix.ArrowsFix.Apply(
+                                Path.GetFullPath(args[1]), arBackup);
+                        }
+                        customFinish = true;
+                        break;
+                    case "aarrows":
+                        RequireArgs(args, 2, "aarrows <elf>");
+                        HMSTHModdingTool.ArrowsFix.ArrowsFix.Analyze(
+                            Path.GetFullPath(args[1]));
+                        customFinish = true;
+                        break;
+                    case "varrows":
+                        RequireArgs(args, 2, "varrows <elf>");
+                        HMSTHModdingTool.ArrowsFix.ArrowsFix.Verify(
+                            Path.GetFullPath(args[1]));
+                        customFinish = true;
+                        break;
+                    case "rarrows":
+                        RequireArgs(args, 2, "rarrows <elf> [original_elf]");
+                        HMSTHModdingTool.ArrowsFix.ArrowsFix.Restore(
+                            Path.GetFullPath(args[1]),
+                            args.Length >= 3 ? Path.GetFullPath(args[2]) : null);
+                        customFinish = true;
+                        break;
 
                     // ════════════════════════
                     // UNKNOWN COMMAND
@@ -4140,6 +4273,13 @@ namespace HMSTHModdingTool
                     "applybadend", "fbe",
                     "vbadend", "verifybadend", "vbe",
                     "rbadend", "restorebadend", "rbe",
+                    "fixnosleep", "no5am", "remove5am",
+                    "nosleep", "fixbgm", "fbgm",
+                    "anosleep", "analyzenosleep", "abgm",
+                    "vnosleep", "verifynosleep", "vbgm",
+                    "rnosleep", "restorenosleep", "rbgm",
+                    "crouch", "ccrouch", "rcrouch",
+                    "fixarrows", "aarrows", "varrows", "rarrows",
                     "controls",
                     "remap",      "remapcontrols",
                     "fakeyear",
@@ -4661,6 +4801,114 @@ namespace HMSTHModdingTool
             Console.WriteLine(
                 "    tool.exe rbadend" +
                 " HMSTH.iso  (restore)");
+            Console.ResetColor();
+            Console.WriteLine();
+
+            // ── No 5 AM Auto-Sleep + BGM Fix ────
+            Console.ForegroundColor =
+                ConsoleColor.Magenta;
+            Console.WriteLine(
+                "=== No 5 AM Auto-Sleep +" +
+                " BGM Fix (NEW!) ===");
+            Console.ResetColor();
+            Console.WriteLine(
+                "  -fixnosleep <file>" +
+                " (ELF/ISO/BIN) [--nobackup]");
+            Console.ForegroundColor =
+                ConsoleColor.DarkGray;
+            Console.WriteLine(
+                "    Removes the 5 AM" +
+                " auto-sleep / teleport to");
+            Console.WriteLine(
+                "    the house at new day" +
+                " (PNACH 00161CF4 10000038).");
+            Console.WriteLine(
+                "    Time runs on to 6 AM," +
+                " and the day music is");
+            Console.WriteLine(
+                "    restarted at 6 AM" +
+                " (BGM fix, same command).");
+            Console.WriteLine(
+                "    Standalone - no PNACH" +
+                " needed. Creates .bgm.bak.");
+            Console.ResetColor();
+            Console.WriteLine(
+                "  -anosleep <file>" +
+                " (analyze without patching)");
+            Console.WriteLine(
+                "  -vnosleep <file>" +
+                " (verify applied)");
+            Console.WriteLine(
+                "  -rnosleep <file>" +
+                " (restore from .bgm.bak)");
+            Console.ForegroundColor =
+                ConsoleColor.DarkYellow;
+            Console.WriteLine(
+                "  Aliases:");
+            Console.ForegroundColor =
+                ConsoleColor.DarkGray;
+            Console.WriteLine(
+                "    fixnosleep / no5am /" +
+                " remove5am / nosleep /" +
+                " fixbgm / fbgm");
+            Console.WriteLine(
+                "    anosleep / analyzenosleep" +
+                " / abgm");
+            Console.WriteLine(
+                "    vnosleep / verifynosleep" +
+                " / vbgm");
+            Console.WriteLine(
+                "    rnosleep / restorenosleep" +
+                " / rbgm");
+            Console.ResetColor();
+            Console.ForegroundColor =
+                ConsoleColor.DarkYellow;
+            Console.WriteLine(
+                "  Examples:");
+            Console.ForegroundColor =
+                ConsoleColor.DarkGray;
+            Console.WriteLine(
+                "    tool.exe fixnosleep" +
+                " SLUS_202.51");
+            Console.WriteLine(
+                "    tool.exe fixnosleep" +
+                " HMSTH.iso");
+            Console.WriteLine(
+                "    tool.exe anosleep" +
+                " HMSTH.iso  (preview)");
+            Console.ResetColor();
+            Console.WriteLine();
+
+            // ── Player Animations Controls ────
+            Console.ForegroundColor = ConsoleColor.Magenta;
+            Console.WriteLine("=== Crouch + Jump (USA SLUS_202.51) ===");
+            Console.ForegroundColor = ConsoleColor.DarkGray;
+            Console.WriteLine("  crouch  <in> <out> [options]   Build a crouch (and optional jump) ELF");
+            Console.WriteLine("  ccrouch <elf>                  Show what a crouch build contains");
+            Console.WriteLine("  rcrouch <in> <out>             Take a crouch build back to the original ELF");
+            Console.WriteLine("  crouch help                    Every option, with an explanation");
+            Console.ForegroundColor = ConsoleColor.DarkYellow;
+            Console.WriteLine("  Examples:");
+            Console.WriteLine("    crouch SLUS_202.51_game_original SLUS_202.51_crouch --button r3");
+            Console.WriteLine("    crouch SLUS_202.51_game_original SLUSNEW --lock --sound-all --sound-no-cross --button r3 --jump circle");
+            Console.WriteLine("    crouch SLUS_202.51_game_original SLUSNEW --lock2 --sound-all --sound-no-cross --button r3 --jump circle");
+            Console.WriteLine("    crouch SLUS_202.51_game_original SLUS_202.51_crouch --button r3 --jump circle --tbag");
+            Console.ResetColor();
+            Console.WriteLine();
+
+            // ── Naming Screen Arrows ──────────
+            Console.ForegroundColor = ConsoleColor.Magenta;
+            Console.WriteLine("=== Naming Screen Arrows From JAP / Pages (USA SLUS_202.51) ===");
+            Console.ForegroundColor = ConsoleColor.DarkGray;
+            Console.WriteLine("  fixarrows <elf> [--nobackup]   Apply (5 regions, each checked by SHA-1)");
+            Console.WriteLine("  aarrows   <elf>                Analyze, nothing is written");
+            Console.WriteLine("  varrows   <elf>                Verify the patch is present");
+            Console.WriteLine("  rarrows   <elf> [original]     Restore (default source: <elf>.arrows.bak)");
+            Console.WriteLine("  ELF only. Unknown code in any region = abort, nothing written.");
+            Console.ForegroundColor = ConsoleColor.DarkYellow;
+            Console.WriteLine("  Examples:");
+            Console.WriteLine("    fixarrows SLUS_202.51");
+            Console.WriteLine("    rarrows SLUS_202.51 SLUS_202.51_game_original");
             Console.ResetColor();
             Console.WriteLine();
 
