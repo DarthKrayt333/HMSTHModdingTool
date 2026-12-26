@@ -1,4 +1,4 @@
-﻿﻿# HMSTHModdingTool
+﻿# HMSTHModdingTool
 2026 UPDATED - HDA (un)packer and tool for modding in Harvest Moon: Save the Homeland - As Old Version, HDATextTool made by gdkchan
 
 
@@ -69,25 +69,6 @@ with the new `xbatches`/`cbatches` per-batch workflow.*
 ---
 
 ## Changelog
-
-### Version v1.6.1-Beta
-- **Fixed** Bad Ending Remover bugs
-- **Added** Crouch + Jump for the USA ELF (`SLUS_202.51`):
-  `crouch`, `ccrouch`, `rcrouch` commands. These add the
-  crouch (and optional jump) functions directly into the
-  PS2 main executable
-- **Added** Naming Screen Arrows + Pages support ported from
-  the Japanese HMSTH version to the USA version
-  (`fixarrows`, `aarrows`, `varrows`, `rarrows`)
-- **Added** No 5 AM Auto-Sleep + BGM fix
-  (`fixnosleep`, `anosleep`, `vnosleep`, `rnosleep`).
-  You are no longer teleported to your house at 5 AM.
-  Time runs on to 6 AM, when the new day starts, and the
-  day music is restarted at 6 AM
-- **Found** BOY's tool menu icons are located (see
-  "Menu Icons" section below)
-
----
 
 ### Version v1.4.8-Beta
 
@@ -174,12 +155,15 @@ with the new `xbatches`/`cbatches` per-batch workflow.*
   in-game with swapped 3D models when he holds
   or uses them (previously would render doubled
   or incorrectly)
-- **Known Issue** Tool inventory MENU ICONS still showed the
-  ORIGINAL 3D model even after swap. The in-game tool (when BOY
-  holds/uses it) renders correctly with the new mesh, but the
-  inventory/menu icon is a separate model.
-  *(Solved in v1.6.1: the icons are separate RDTB files inside
-  `ITEMOTHE.HDA`. See "Menu Icons — Location Found".)*
+- **Known Issue** Tool inventory MENU ICONS
+  still show the ORIGINAL 3D model even after
+  swap. The in-game tool (when BOY holds/uses
+  it) renders correctly with the new mesh, but
+  the inventory/menu preview icon uses a
+  separate render path that isn't updated yet.
+  Fix in development.
+- **Working On** Menu icon batch identification
+  for proper inventory preview swapping
 
 ---
 
@@ -253,10 +237,15 @@ with the new `xbatches`/`cbatches` per-batch workflow.*
   tools, body parts) may render incorrectly
   when swapped due to bone-skinning data still
   being researched
-- **Known Issue** Menu icons in inventory still showed the original
-  3D model when only the in-game batch was swapped (items have a
-  separate menu model).
-  *(Solved in v1.6.1: see "Menu Icons — Location Found".)*
+- **Known Issue** Menu icons in inventory still
+  show original 3D model when only the in-game
+  batch is swapped (items have separate menu
+  render path that's not yet identified)
+- **Fixed** Universal batch swapping for
+  all batches (animated hair, tools, body
+  parts, NPC parts)
+- **Working On** Menu icon batch identification
+  for proper tool item icon swapping
 
 ---
 
@@ -489,52 +478,37 @@ other items with custom 3D models successfully.
 - ✅ Replacing textures only
 - ✅ BOY's tools when he holds/uses them in-game
 
-**Good to know (menu icons):**
-- ℹ️ Tool inventory menu icons are **separate models**, so swapping a
-  tool inside `BOY.HDA` changes only the tool in BOY's hand. The icon
-  is a different RDTB inside `ITEMOTHE.HDA`.
-  See "Menu Icons — Location Found (v1.6.1)" below.
+**Still has one known bug:**
+- ❌ Tool inventory menu icons still show ORIGINAL
+  mesh even after swap (in-game tool renders
+  correctly, only the menu preview is affected)
+
+**Fix coming:**
+- Menu icon batch identification for proper
+  inventory preview swapping
 
 ---
 
-### Menu Icons — Location Found (v1.6.1)
-When you swap a tool batch inside BOY's RDTB (`Model_05` /
-`Texture_05`), the tool in BOY's hand changes, but the
-inventory/menu icon still shows the ORIGINAL model.
+### Menu Icons (Still Not Fixed in v1.4.7)
+When you swap a tool batch that has an inventory
+menu icon, the in-game 3D model (the tool BOY
+holds and uses) updates correctly with your new
+mesh. However, the menu icon preview inside the
+inventory/tool menu still shows the ORIGINAL 3D
+model. This is because items have a separate
+render path for menu display that hasn't been
+identified yet.
 
-**This has now been traced.** The tool icons are **duplicated
-3D models stored as separate RDTB files inside `ITEMOTHE.HDA`**
-(`CGDATA\ITEM\ITEMOTHE.HDA`), together with the other items.
+**What works:**
+- ✅ Tool renders correctly in BOY's hand
+- ✅ Tool animations work with the new mesh
+- ✅ All texture changes apply correctly
+- ✅ Vertex positions and scaling work
 
-**Where the textures come from:**
+**Still broken:**
+- ❌ Inventory menu preview icon uses original mesh
 
-| 3D model | Lives in | Texture used |
-|----------|----------|--------------|
-| BOY's tools (in hand) | `BOY_00000.RDTB`, `model_05` | `BOY_00001.GDTB` → `texture_05.bmp` (most tools) |
-| Tool icons (menu) | RDTB files inside `ITEMOTHE.HDA` | `BOY_00001.GDTB` → `texture_05.bmp` (shared, most tools) |
-| Some tools, in some cases | same places as above | `ITEMTEX.HDA` → `ITEMTEX_00000.GDTB` → `texture_00.bmp` (as well) |
-| Other items (not tools) | RDTB files inside `ITEMOTHE.HDA` | `ITEMTEX.HDA` → `ITEMTEX_00000.GDTB` → `texture_00.bmp` |
-
-> `texture_05` is the **6th** texture, because numbering starts
-> at `00` and BOY has `texture_00` to `texture_06` (7 in total).
-
-> Not every tool uses only `texture_05`. Some tools sometimes use
-> the `ITEMTEX` texture as well, so check which texture a tool
-> really uses before editing.
-
-**What this means for modders:**
-- ✅ A tool's in-hand model and its menu icon are two copies of the same model
-- ✅ Editing `texture_05.bmp` in `BOY_00001.GDTB` changes the tool
-  texture for both the in-hand tool and its icon, since they share it
-- ⚠️ Some tools also use `ITEMTEX`. For those, also edit
-  `texture_00.bmp` in `ITEMTEX_00000.GDTB`
-- ✅ To change a tool's menu icon, edit the matching RDTB inside `ITEMOTHE.HDA`
-- ⚠️ To keep the in-hand tool and the icon matching, swap the
-  **same** mesh in both places
-- ⚠️ The usual limits apply to the icon RDTBs (keep the file small,
-  and stay under ~5,000 triangles)
-
-See *"Swap a Tool Model + Its Menu Icon"* in the Examples section.
+Fix in development for a future update.
 
 ---
 
@@ -575,8 +549,6 @@ nested inside other `.HDA` files.
 | `SHOP.HDA` | Shop text and assets |
 | `BAR.HDA` | Background music (BGM) sound bank |
 | `SE.HDA` | Sound effects audio bank |
-| `ITEMOTHE.HDA` | Item 3D models (RDTB), including the tool menu icons (`CGDATA\ITEM\`) |
-| `ITEMTEX.HDA` | Item textures (non-tool items, and some tools in some cases) |
 
 ---
 
@@ -655,7 +627,7 @@ The `.RDTB` format is a 3D model archive. It works together with `.GDTB`:
 | texture_02 | Head, cap, hair, ears, neck |
 | texture_03 | Eyes (animated, 4-bit) |
 | texture_04 | Mouth |
-| texture_05 | Tools (in hand), shared by the tool menu icons. Some tools also use `ITEMTEX` (separate file) |
+| texture_05 | Tools and items (separate file) |
 | texture_06 | Shoes and ankles |
 
 **Status:** Basic extraction working.
@@ -739,7 +711,7 @@ What works:
   
   ✅ **NEW**: Normal copying for preserved lighting
   
-  ✅ Tool menu icons: located in `ITEMOTHE.HDA` (v1.6.1), see "Menu Icons"
+  ❌ Menu icons not yet updated when item batches swapped
 
 ---
 
@@ -908,8 +880,6 @@ or the game will crash on load.
 2. Place it anywhere on your PC
 3. **Double click** to open in interactive mode
 
-Requires .NET Framework 4.8 (included in Windows 10/11).
-
 ---
 
 ## Usage
@@ -926,7 +896,24 @@ Both work exactly the same.
 
 ## Commands
 
-### HDA Archive
+### Read-only archive validation
+
+Use `verify` to check an HDA, RDTB, GDTB, or SRDB file for structural problems before extraction or modification. The command does not rewrite the source file.
+
+```bat
+HMSTHModdingTool.exe verify DAVID.HDA
+HMSTHModdingTool.exe verify model.RDTB --json reports\model-validation.json
+```
+
+The console report separates errors from warnings. JSON output is optional and cannot target the same path as the input archive. A `PASS` means no structural issue was detected by the supported checks; it is not a guarantee that every game-specific payload can be decoded.
+
+After a Windows Release build, run the included smoke tests with:
+
+```bat
+py tests\ArchiveValidation\run_tests.py --exe HMSTHModdingTool\bin\Release\HMSTHModdingTool.exe
+```
+
+## HDA Archive
 -xhda <file.hda> <out_folder> Extract HDA archive
 
 -chda <in_folder> <file.hda> Create HDA archive from folder
@@ -1491,101 +1478,12 @@ fixbadend HMSTH.iso --nobackup (skip backup)
 - ✅ **Winter → Spring transition crash** fixed
 - ✅ **All game systems continue working** —
   farming, marriage, festivals, events
-- ✅ **Bug fixes in v1.6.1** — Bad Ending Remover bugs fixed
 
 **Also available as standalone tool:**
 [HMSTH-Bad-Ending-Remover](https://github.com/DarthKrayt333/HMSTH-Bad-Ending-Remover)
 — dedicated GUI version for users who don't
 need the full modding toolkit.
 
-
----
-
-### 🌙 No 5 AM Auto-Sleep + BGM Fix (NEW v1.6.1)
-Removes the 5 AM auto-sleep, where the game teleports you
-to your house for the new day. Time now runs on to 6 AM,
-when the new day starts, and the day music is restarted
-at 6 AM (BGM fix, same command).
-
-Equivalent to the PNACH line `00161CF4 10000038`, but as a
-standalone patch, so no PNACH is needed.
-Works on ELF, ISO, and BIN.
-
-    fixnosleep <file> [--nobackup]    Apply patch
-    anosleep   <file>                 Analyze (preview)
-    vnosleep   <file>                 Verify applied
-    rnosleep   <file>                 Restore from .bgm.bak
-
-**Aliases:**
-- `fixnosleep` / `no5am` / `remove5am` / `nosleep` / `fixbgm` / `fbgm`
-- `anosleep` / `analyzenosleep` / `abgm`
-- `vnosleep` / `verifynosleep` / `vbgm`
-- `rnosleep` / `restorenosleep` / `rbgm`
-
-**Examples:**
-
-    fixnosleep SLUS_202.51
-    fixnosleep HMSTH.iso
-    anosleep HMSTH.iso      (preview)
-    vnosleep HMSTH.iso      (verify)
-    rnosleep HMSTH.iso      (restore)
-
----
-
-### 🧍 Crouch + Jump (NEW v1.6.1) — USA `SLUS_202.51`
-Adds crouch (and optional jump) functions directly into the
-PS2 main ELF. Currently supports the **USA version**.
-
-    crouch  <in> <out> [options]   Build a crouch (and optional jump) ELF
-    ccrouch <elf>                  Show what a crouch build contains
-    rcrouch <in> <out>             Take a crouch build back to the original ELF
-    crouch help                    Every option, with an explanation
-
-**Controls:**
-| Function | Option | Example |
-|----------|--------|---------|
-| Crouch | `--button` | `--button r3` (R3 = crouch) |
-| Jump | `--jump` | `--jump circle` (Circle = jump) |
-
-**Options:**
-| Option | What it does |
-|--------|--------------|
-| `--lock` | Locks the crouch. You get out only by pressing the crouch button again |
-| `--lock2` | Locks the crouch. You get out by pressing the crouch button, or by moving with the D-pad or left analog stick |
-| `--tbag` | Lets you spam crouch (by default you can't) |
-| `--sound-all` | Every button plays a deny sound while locked. Recommended with `--lock` or `--lock2` |
-| `--sound-no-cross` | Disables the deny sound for Cross/X, because X is the interaction button. Recommended with `--sound-all` |
-
-> ⚠️ `--lock` and `--lock2` can't be used together. Pick one.
-
-**Recommended commands:**
-
-    crouch SLUS_202.51_game_original SLUS_202.51_crouch --button r3 --jump circle --tbag
-    crouch SLUS_202.51_game_original SLUSNEW --lock --sound-all --sound-no-cross --button r3 --jump circle --tbag
-    crouch SLUS_202.51_game_original SLUSNEW --lock --sound-all --sound-no-cross --button r3 --jump circle
-
-`--lock` is recommended over `--lock2`. `--tbag` also works together with `--lock`, and it is not bugged. Which combination to use is a matter of taste.
-
-> Always use the **original, unmodified** ELF as `<in>` and keep
-> a copy of it. Run `crouch help` for the full option list.
-
----
-### ⌨️ Naming Screen Arrows From JAP / Pages (NEW v1.6.1) — USA `SLUS_202.51`
-Ports the naming screen **arrows and pages** support from the
-Japanese HMSTH version to the USA version.
-
-    fixarrows <elf> [--nobackup]   Apply (5 regions, each checked by SHA-1)
-    aarrows   <elf>                Analyze, nothing is written
-    varrows   <elf>                Verify the patch is present
-    rarrows   <elf> [original]     Restore (default source: <elf>.arrows.bak)
-
-- **ELF only.**
-- **Safe:** unknown code in any region = abort, nothing is written.
-
-**Examples:**
-
-    fixarrows SLUS_202.51
-    rarrows SLUS_202.51 SLUS_202.51_game_original
 
 ---
 
@@ -1958,13 +1856,13 @@ boyrestore BOY_00000.rdtb
 
 If you applied to `00_skeleton.bin`:
 
-HMSTHModdingTool.exe -crdtb <extracted_folder> BOY_00000.rdtb
+tool.exe -crdtb <extracted_folder> BOY_00000.rdtb
 
-HMSTHModdingTool.exe -chda BOY BOY.HDA
+tool.exe -chda BOY BOY.HDA
 
 If you applied directly to `BOY_00000.rdtb`:
 
-HMSTHModdingTool.exe -chda BOY BOY.HDA
+tool.exe -chda BOY BOY.HDA
 
 ---
 
@@ -2003,48 +1901,15 @@ with your new head:
 
 Done! Your custom head is now in the game.
 
-**Note (v1.4.7):** Universal batch swapping works for ALL batches (head, hair,
-body parts, NPCs, tools). You can swap any batch with a custom mesh and it
-renders correctly in-game.
-
-> ⚠️ Tool menu icons are separate RDTBs inside `ITEMOTHE.HDA`, so swapping a
-> tool in `BOY.HDA` does not change its menu icon. See "Menu Icons" above.
-
-
-### Swap a Tool Model + Its Menu Icon (NEW v1.6.1)
-A tool exists twice: once in BOY's RDTB (`model_05`, used in
-hand) and once as an RDTB inside `ITEMOTHE.HDA` (used as the
-menu icon). Most tools use `texture_05.bmp` from `BOY_00001.GDTB`.
-Some tools sometimes use the `ITEMTEX` texture as well.
-
-**Step 1:** Extract BOY and ITEMOTHE:
-
-    xhda BOY.HDA BOY
-    xhda ITEMOTHE.HDA ITEMOTHE
-
-**Step 2:** Swap the tool in BOY's `model_05` (as in the head swap):
-
-    xbatches BOY\BOY_00000.RDTB BOY\BOY_00001.GDTB BOY
-    cbatches BOY_3d_batches_obj BOY_NEW
-    chda BOY_NEW BOY.HDA
-
-**Step 3:** Swap the same tool's icon RDTB in `ITEMOTHE.HDA`.
-For most tools, use BOY's `BOY_00001.GDTB` as the texture:
-
-    xbatches ITEMOTHE\<icon>.RDTB BOY\BOY_00001.GDTB TOOLICON
-    cbatches TOOLICON_3d_batches_obj TOOLICON_NEW
-    chda ITEMOTHE ITEMOTHE.HDA
-
-(Use the same custom mesh as in Step 2, and put the rebuilt
-RDTB back in place of the original inside the extracted
-`ITEMOTHE` folder before `chda`.)
-
-> If the tool uses the `ITEMTEX` texture instead (some tools, in some
-> cases), extract it with `xhda ITEMTEX.HDA ITEMTEX` and use
-> `ITEMTEX\ITEMTEX_00000.GDTB` (`texture_00.bmp`) in the `xbatches` command.
-> Non-tool items in `ITEMOTHE.HDA` always use `ITEMTEX.HDA` →
-> `ITEMTEX_00000.GDTB` → `texture_00.bmp`.
-
+**Note (v1.4.7):** Universal batch swapping now
+works for ALL batches (head, hair, body parts,
+NPCs, tools). You can swap any batch with a
+custom mesh and it renders correctly in-game.
+The only remaining bug is that tool inventory
+MENU ICONS still show the original mesh even
+after a tool swap — the tool renders correctly
+when BOY holds/uses it, only the menu preview
+is affected. Fix in development.
 
 ### Extract and repack BOY.HDA (Player textures)
 Extract BOY.HDA
@@ -2512,26 +2377,6 @@ HMSTHModdingTool> abadend SLUS_202.51
 HMSTHModdingTool> vbadend HMSTH.bin
 
 HMSTHModdingTool> rbadend HMSTH.iso
-
-HMSTHModdingTool> fixnosleep SLUS_202.51
-
-HMSTHModdingTool> anosleep SLUS_202.51
-
-HMSTHModdingTool> vnosleep SLUS_202.51
-
-HMSTHModdingTool> rnosleep SLUS_202.51
-
-HMSTHModdingTool> crouch SLUS_202.51_game_original SLUS_202.51_crouch --button r3
-
-HMSTHModdingTool> ccrouch SLUS_202.51_crouch
-
-HMSTHModdingTool> rcrouch SLUS_202.51_crouch SLUS_202.51
-
-HMSTHModdingTool> fixarrows SLUS_202.51
-
-HMSTHModdingTool> varrows SLUS_202.51
-
-HMSTHModdingTool> rarrows SLUS_202.51
 
 
 
