@@ -2,7 +2,7 @@
 2026 UPDATED - HDA (un)packer and tool for modding in Harvest Moon: Save the Homeland - As Old Version, HDATextTool made by gdkchan
 
 
-### As Old Version - HDATextTool by gdkchan
+### As Old Version was HDATextTool by gdkchan
 ### Updated & Expanded by DarthKrayt333
 
 ---
