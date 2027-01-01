@@ -51,6 +51,10 @@
     <Compile Include="BoyMods\BoyModPresets.cs" />
     <Compile Include="BoyMods\BoyScaler.cs" />
     <Compile Include="BoyMods\UniversalBoneScaler.cs" />
+    <Compile Include="Collision\BoyCol.cs" />
+    <Compile Include="Collision\ColBin.cs" />
+    <Compile Include="Collision\ColCommands.cs" />
+    <Compile Include="Collision\ShapeCollision.cs" />
     <Compile Include="IO\CrouchCore.cs" />
     <Compile Include="IO\ArrowsFix.cs" />
     <Compile Include="IO\AudioBank.cs" />
@@ -78,6 +82,8 @@
     <Compile Include="IO\IsoFakeYear.cs" />
     <Compile Include="IO\IsoLogoPatcher.cs" />
     <Compile Include="IO\IsoRepair.cs" />
+    <Compile Include="IO\MainMenuReturn.cs" />
+    <Compile Include="IO\ReturnHdaData.cs" />
     <Compile Include="RDTB\RDTB3D.cs" />
     <Compile Include="RDTB\RDTBArchive.cs" />
     <Compile Include="Program.cs" />
