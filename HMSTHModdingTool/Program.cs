@@ -6,6 +6,7 @@ using HMSTHModdingTool.IO;
 using HMSTHModdingTool.IO.Compression;
 using HMSTHModdingTool.RDTB;
 using HMSTHModdingTool.SRDB;
+using HMSTHModdingTool.Collision;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -21,7 +22,7 @@ namespace HMSTHModdingTool
             "HMSTHModdingTool original as" +
             " HDATextTool by gdkchan";
         const string TOOL_VERSION =
-            "v1.6.1-Beta";
+            "v1.6.2-Beta";
         const string TOOL_AUTHOR =
             "gdkchan + DarthKrayt333" +
             " & HMSTH Community";
@@ -31,6 +32,11 @@ namespace HMSTHModdingTool
         // ═════════════════════════════════════
         static void Main(string[] args)
         {
+            var argList = new System.Collections.Generic.List<string>(args);
+            if (argList.RemoveAll(a => a.ToLower() == "--noboycol" || a.ToLower() == "--boynocol") > 0)
+                HMSTHModdingTool.Collision.ShapeCollision.BoyFix = false;
+            args = argList.ToArray();
+
             // ─────────────────────────────────
             // INTERACTIVE MODE (double-click)
             // ─────────────────────────────────
@@ -3084,7 +3090,7 @@ namespace HMSTHModdingTool
                     // ════════════════════════
                     // 3D MODEL COMMANDS
                     // ════════════════════════
-                    case "x3d":
+                    case "x3dold01":
                         {
                             bool splitMode = false;
                             int argStart = 1;
@@ -3200,7 +3206,7 @@ namespace HMSTHModdingTool
                             else
                             {
                                 Console.WriteLine(
-                                    "Usage: x3d <rdtb_or_srdb>" +
+                                    "Usage: x3dold01 <rdtb_or_srdb>" +
                                     " <gdtb> <base>");
                             }
                         }
@@ -3295,6 +3301,7 @@ namespace HMSTHModdingTool
                     // ════════════════════════
                     case "xbatches":
                     case "extractbatches":
+                    case "x3d":
                         if (IsSRDBFile(args[1]))
                         {
                             Console.ForegroundColor =
@@ -3322,6 +3329,13 @@ namespace HMSTHModdingTool
 
                     case "cbatches":
                     case "createbatches":
+                    case "c3d":
+                        if (ColCommands.HasColFlags(args))
+                        {
+                            ColCommands.ColShape(args, RunCommand);
+                            customFinish = true;
+                            break;
+                        }
                         if (args.Length >= 2 &&
                             IsSRDBFolder(args[1]))
                         {
@@ -3544,6 +3558,24 @@ namespace HMSTHModdingTool
                                     + " [--big]");
                             }
                         }
+                        break;
+
+                    case "shapecol":
+                        ShapeCollision.RunDirect(args);
+                        break;
+                    case "xcol":
+                        RequireArgs(args, 3, "-xcol <bin_or_folder> <out_folder>");
+                        if (BoyCol.IsExtract(args))
+                            BoyCol.Extract(args[1], args[3]);
+                        else
+                            ColBin.Extract(args[1], args[2]);
+                        break;
+                    case "ccol":
+                        RequireArgs(args, 4, "-ccol <obj_folder> <original_bin_or_folder> <out_folder>");
+                        if (BoyCol.IsCreate(args))
+                            BoyCol.Create(args[1], args[2], args[3]);
+                        else
+                            ColBin.Create(args[1], args[2], args[3]);
                         break;
 
                     // ════════════════════════
@@ -4074,6 +4106,11 @@ namespace HMSTHModdingTool
                         customFinish = true;
                         break;
 
+                    case "returnmenu":
+                        HMSTHModdingTool.ReturnMenu.ReturnMenuPatch.Run(args);
+                        customFinish = true;
+                        break;
+
                     // ════════════════════════
                     // UNKNOWN COMMAND
                     // ════════════════════════
@@ -4307,12 +4344,14 @@ namespace HMSTHModdingTool
                     "boymodv4",
                     "boyoriginal","boyrestore",
                     "boyback",    "boyorig",
+                    "x3dold01",
                     "x3d",        "c3d",
                     "scanbatch",
                     "xbatch", "extractbatch",
                     "xmodel", "extractmodel",
                     "xbatches", "extractbatches",
                     "cbatches", "createbatches",
+                    "shapecol", "xcol", "ccol",
                     "fmtrdtb",      "formatrdtb",
                     "big2small",    "rdtbbig2small",
                     "small2big",    "rdtbsmall2big",
@@ -4328,6 +4367,7 @@ namespace HMSTHModdingTool
                     "iobj",      "inspectobj",
                     "idae",      "inspectdae",
                     "xsrdbbatches", "csrdbbatches",
+                    "returnmenu",
                 };
 
             bool firstIsCommand =
@@ -4912,6 +4952,18 @@ namespace HMSTHModdingTool
             Console.ResetColor();
             Console.WriteLine();
 
+
+            // ── Return To the Main Menu From Pause ─────────
+
+            Console.ForegroundColor = ConsoleColor.Magenta;
+            Console.WriteLine("=== Return to Main Menu (USA SLUS_202.51) ===");
+            Console.ForegroundColor = ConsoleColor.DarkGray;
+            Console.WriteLine("  returnmenu <SLUS> [options]    Add Return to Main Menu to the pause menu");
+            Console.WriteLine("  returnmenu --makehda           Only create RETURN.HDA");
+            Console.WriteLine("  returnmenu --help              Every option");
+            Console.ResetColor();
+            Console.WriteLine();
+
             // ── Controls Remapper ─────────────
             Console.ForegroundColor =
                 ConsoleColor.Yellow;
@@ -5346,6 +5398,8 @@ namespace HMSTHModdingTool
             Console.ResetColor();
             Console.WriteLine();
 
+            // ── Collision ─────────────────────
+            ColCommands.PrintHelp();
 
             // ── 3D Model ──────────────────────
             Console.ForegroundColor =
@@ -5354,7 +5408,7 @@ namespace HMSTHModdingTool
                 "=== 3D Model Tools ===");
             Console.ResetColor();
             Console.WriteLine(
-                "  -x3d <file.rdtb>"
+                "  -x3dold01 <file.rdtb>"
                 + " <file.gdtb> <base>");
             Console.WriteLine(
                 "    Extract for VIEWING"
