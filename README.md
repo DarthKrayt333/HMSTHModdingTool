@@ -15,6 +15,16 @@ new features to allow deep modding of the game's assets including textures, audi
 
 ---
 
+## 🔗 My Other HMSTH & PS2 Modding Projects
+| Project | What it is |
+|---------|------------|
+| [**HMSTH Modding App**](https://github.com/DarthKrayt333/HMSTHModdingApp) | Windows app based on HMSTH Modding Tool. Also opens files and works as an archiver, for more than `.HDA`. **Newest and recommended archiver.** |
+| [**PS2 Audio Studio**](https://github.com/DarthKrayt333/PS2AudioStudio) | The complete PS2 audio editor, studio and modding tool |
+| [**HDA Archiver**](https://github.com/DarthKrayt333/HDA-Archiver) | Older archiver for `.HDA` files only. For newer features, use HMSTH Modding App |
+| [**HMSTH Bad Ending Remover**](https://github.com/DarthKrayt333/HMSTH-Bad-Ending-Remover) | Standalone GUI tool that removes the bad ending |
+
+---
+
 ## Mods Showcase
 
 ### v1.4.6-Beta: Shrek BOY Head Swap
@@ -35,6 +45,15 @@ with the new `xbatches`/`cbatches` per-batch workflow.*
 ---
 
 ## Changelog
+
+### Version v1.6.2-Beta
+- **Added** Return to Main Menu option in the Start pause menu (`returnmenu`)
+- **Added** Shape collision for changed 3D batches, RDTB and SRDB (`--shapecol`, `--colshape`, `shapecol`)
+- **Added** Map collision export and rebuild as `.obj` (`xcol` / `ccol`)
+- **Added** Player (BOY) collider export and radius editing
+- **Added** Jump head collision fix for the player against new shape collision
+
+---
 
 ### Version v1.6.1-Beta
 - **Fixed** Bad Ending Remover bugs
@@ -626,6 +645,7 @@ The `.RDTB` format is a 3D model archive. It works together with `.GDTB`:
 
 **Status:** Basic extraction working.
 Vertex positions still being researched.
+Editing and rebuild supported.
 Skeleton export with mesh in progress.
 
 ---
@@ -803,9 +823,9 @@ The game uses the standard **PS2 Sound Bank** audio format.
 
 **Magic Bytes:**
 - `.HD` offset `0x00`: `49 45 43 53 73 72 65 56` ("IECSsreV")
-- `.HD` offset `0x10`: `49 45 43 53 73 72 65 56` ("IECSdaeH")
+- `.HD` offset `0x10`: `49 45 43 53 64 61 65 48` ("IECSdaeH")
 - `.SQ` offset `0x00`: `49 45 43 53 73 72 65 56` ("IECSsreV")
-- `.SQ` offset `0x10`: `49 45 43 53 75 71 65 53` ("IECSquoS")
+- `.SQ` offset `0x10`: `49 45 43 53 75 71 65 53` ("IECSuqeS")
 
 **BGM Audio (BGM_FRM.HDA)** - Music tracks contain all 3 files:
 BGM_FRM.BD ← audio sample data
@@ -847,7 +867,7 @@ strict ADPCM block-pattern analysis.
 ### PS2 EXE (SLUS_202.51)
 The PS2 game executable for the USA version is `SLUS_202.51`.
 It is believed to be responsible for:
-- 3D model collision data
+- 3D model collision data (editable since v1.6.2, see "Collision")
 - Game scripts and events
 - Scene management
 - Running and coordinating all game systems and files
@@ -864,6 +884,34 @@ or the game will crash on load.
 
 -fixelf SLUS_202.51 (lba) (size in decimal) Fix PS2 EXE entry after modding
 
+
+---
+
+### Return to Main Menu (NEW v1.6.2)
+```
+returnmenu SLUS_202.51
+```
+Patches the SLUS, saves `SLUS_202.51.bak` and creates `RETURN.HDA`.
+Put the patched SLUS in the ISO root and add `RETURN.HDA` as `CGDATA/COMMON/RETURN.HDA`.
+Use `--start` or `--startdog` to change where you return to, and `returnmenu --help` for all options.
+
+> ⚠️ Running `returnmenu` again rebuilds the SLUS from the `.bak`. Collision changes made after that backup are lost.
+
+---
+
+### Collision (NEW v1.6.2)
+```
+cbatches SLUS_202.51 <batches_folder> <out_folder> --shapecol
+c3d SLUS_202.51 <batches_folder> <out_folder> --colshape
+shapecol SLUS_202.51 <original_map> <modded_map> <out_folder>
+xcol <bin_file_or_folder> <out_folder>
+ccol <obj_folder> <original_bin_file_or_folder> <out_folder>
+xcol SLUS_202.51 BOY_00000.RDTB <out_folder>
+ccol <obj_folder> SLUS_202.51 <out_folder>
+```
+> ⚠️ `cbatches ... --shapecol` **overwrites the SLUS you type** and makes no backup. Keep a clean copy.
+
+Use `--noboycol` to build without the jump head fix.
 
 ---
 
@@ -893,14 +941,16 @@ Both work exactly the same.
 ## Commands
 
 ### HDA Archive
--xhda <file.hda> <out_folder> Extract HDA archive
 
--chda <in_folder> <file.hda> Create HDA archive from folder
+```
+-xhda <file.hda> <out_folder>    Extract HDA archive
+-chda <in_folder> <file.hda>     Create HDA archive from folder
+```
 
 
 
 
-### 3D Model Commands (SRDB + RDTB) (Older Versions - Before v1-4-6-Beta, c3d no longer supported)
+### 3D Model Commands (SRDB + RDTB) (Older Versions - Before v1-4-6-Beta, the older methods and no longer supported, `cbatches` is recommended)
 
 -x3d <file.rdtb_or_srdb> <file.gdtb> <base_name>
 
